@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Admin Panel</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-container { display: flex; min-height: 100vh; background: #f5f5f5; }
+        .sidebar { width: 250px; background: #2c3e50; color: #fff; padding: 20px; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar a { color: #ecf0f1; text-decoration: none; padding: 10px 15px; display: block; }
+        .sidebar a.active { background: #fc8019; color: #fff; }
+        .main-content { margin-left: 250px; flex: 1; padding: 30px; }
+        .section { background: #fff; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .chart-container { position: relative; height: 300px; margin: 20px 0; }
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .stat-box { background: linear-gradient(135deg, #fc8019, #e67316); color: #fff; padding: 20px; border-radius: 10px; }
+        .stat-box h3 { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+        .stat-box .value { font-size: 2rem; font-weight: bold; margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f9f9f9; font-weight: 600; }
+    </style>
+</head>
+<body onload="checkAdminSession()">
+
+    <div class="admin-container">
+        <div class="sidebar">
+            <h2 style="color: #fc8019;">🍽️ ADMIN</h2>
+            <ul style="list-style: none; padding: 0;">
+                <li><a href="admin-dashboard.html">📊 Dashboard</a></li>
+                <li><a href="admin-orders.html">📦 Orders</a></li>
+                <li><a href="admin-analytics.html" class="active">📈 Analytics</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <h1>📊 Analytics Dashboard</h1>
+
+            <!-- Key Metrics from REAL Data -->
+            <div class="stats-row">
+                <div class="stat-box">
+                    <h3>Total Cart Value</h3>
+                    <div class="value" id="totalCartValue">₹0</div>
+                    <small>All active carts</small>
+                </div>
+                <div class="stat-box" style="background: linear-gradient(135deg, #27ae60, #229954);">
+                    <h3>Total Orders</h3>
+                    <div class="value" id="totalOrders">0</div>
+                    <small>Completed orders</small>
+                </div>
+                <div class="stat-box" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                    <h3>Cart Items</h3>
+                    <div class="value" id="totalItems">0</div>
+                    <small>Pending purchase</small>
+                </div>
+                <div class="stat-box" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                    <h3>Active Sessions</h3>
+                    <div class="value" id="activeSessions">0</div>
+                    <small>Students online</small>
+                </div>
+            </div>
+
+            <!-- Item Popularity Chart -->
+            <div class="section">
+                <h2>📈 Most Ordered Items (from carts)</h2>
+                <div class="chart-container">
+                    <canvas id="itemsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Order Status Distribution -->
+            <div class="section">
+                <h2>📦 Order Status Distribution</h2>
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Real Cart Data Table -->
+            <div class="section">
+                <h2>🛒 Current Cart Items</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item Name</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartTable">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #999;">No items in cart</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Recent Orders Table -->
+            <div class="section">
+                <h2>📋 Recent Student Orders</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTable">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #999;">No orders yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function checkAdminSession() {
+            const adminRole = sessionStorage.getItem('userRole');
+            if (!adminRole || adminRole !== 'admin') {
+                window.location.href = 'login.html';
+            }
+            loadAnalytics();
+        }
+
+        function loadAnalytics() {
+            // Get REAL data from localStorage
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const orders = JSON.parse(localStorage.getItem('student_orders')) || [];
+
+            // Calculate metrics
+            let totalCartValue = 0;
+            let totalItems = 0;
+            const itemCounts = {};
+
+            cart.forEach(item => {
+                totalCartValue += item.price * (item.quantity || 1);
+                totalItems += (item.quantity || 1);
+                itemCounts[item.name] = (itemCounts[item.name] || 0) + (item.quantity || 1);
+            });
+
+            // Count order statuses
+            const statusCounts = { pending: 0, preparing: 0, ready: 0 };
+            orders.forEach(order => {
+                const status = order.status || 'pending';
+                statusCounts[status]++;
+            });
+
+            // Update UI
+            document.getElementById('totalCartValue').textContent = '₹' + totalCartValue;
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('activeSessions').textContent = cart.length > 0 ? '1' : '0';
+
+            // Update cart table
+            if (cart.length === 0) {
+                document.getElementById('cartTable').innerHTML = `<tr><td colspan="4" style="text-align: center; color: #999;">No items</td></tr>`;
+            } else {
+                const cartHtml = cart.map(item => `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity || 1}</td>
+                        <td>₹${item.price}</td>
+                        <td>₹${item.price * (item.quantity || 1)}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('cartTable').innerHTML = cartHtml;
+            }
+
+            // Update orders table
+            if (orders.length === 0) {
+                document.getElementById('ordersTable').innerHTML = `<tr><td colspan="4" style="text-align: center; color: #999;">No orders</td></tr>`;
+            } else {
+                const ordersHtml = orders.map((order, idx) => `
+                    <tr>
+                        <td>ORD${String(idx + 1).padStart(4, '0')}</td>
+                        <td>${order.items.map(i => i.name).join(', ')}</td>
+                        <td>₹${order.total}</td>
+                        <td>${(order.status || 'pending').toUpperCase()}</td>
+                    </tr>
+                `).join('');
+                document.getElementById('ordersTable').innerHTML = ordersHtml;
+            }
+
+            // Load charts
+            loadCharts(itemCounts, statusCounts);
+        }
+
+        function loadCharts(itemCounts, statusCounts) {
+            // Items Chart
+            const itemLabels = Object.keys(itemCounts);
+            const itemData = Object.values(itemCounts);
+
+            const itemsCtx = document.getElementById('itemsChart').getContext('2d');
+            new Chart(itemsCtx, {
+                type: 'bar',
+                data: {
+                    labels: itemLabels.length > 0 ? itemLabels : ['No data'],
+                    datasets: [{
+                        label: 'Orders',
+                        data: itemData.length > 0 ? itemData : [0],
+                        backgroundColor: ['#fc8019', '#27ae60', '#3498db', '#e74c3c', '#f39c12']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Status Chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'Preparing', 'Ready'],
+                    datasets: [{
+                        data: [statusCounts.pending, statusCounts.preparing, statusCounts.ready],
+                        backgroundColor: ['#fff3cd', '#d1ecf1', '#d4edda']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        // Refresh every 5 seconds
+        setInterval(loadAnalytics, 5000);
+    </script>
+    <script>
+    // Disable right-click silently
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+    }, false);
+    
+    // Disable keyboard shortcuts silently
+    document.onkeydown = function(e) {
+        // F12 - DevTools
+        if (e.keyCode == 123) {
+            return false;
+        }
+        // Ctrl+Shift+I - Inspect
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+J - Console
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+C - Inspect Element
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+U - View Source
+        if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+            return false;
+        }
+    };
+    
+    // Disable specific key combinations
+    window.addEventListener('keydown', function(e) {
+        if (e.keyCode == 123 || 
+            (e.ctrlKey && e.shiftKey && e.keyCode == 73) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 74) ||
+            (e.ctrlKey && e.keyCode == 85) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 67)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, false);
+</script>
+
+</body>
+</html>

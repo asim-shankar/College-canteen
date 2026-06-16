@@ -1,0 +1,14 @@
+# 1. Start MySQL
+net start MySQL80
+
+# 2. Open MySQL and prepare data
+mysql -u root -p
+USE college_canteen;
+SELECT * FROM users;
+SELECT * FROM orders;
+
+# 3. Start Tomcat
+cd C:\apache-tomcat-10.1.47\bin
+startup.bat
+http://localhost:8080/college-canteen/
+

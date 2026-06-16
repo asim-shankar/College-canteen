@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Placed - College Canteen</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .success-container { max-width: 700px; margin: 60px auto; background: #fff; padding: 60px 40px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); text-align: center; }
+        .success-icon { font-size: 6rem; color: #48c479; margin-bottom: 20px; animation: bounceIn 0.6s; }
+        @keyframes bounceIn { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+        .success-container h2 { color: #1c1c1c; font-size: 2.2rem; margin-bottom: 15px; }
+        .success-container p { color: #666; font-size: 1.15rem; margin-bottom: 40px; line-height: 1.6; }
+        .order-summary { background: #f9f9f9; padding: 25px; border-radius: 12px; margin: 30px 0; text-align: left; }
+        .order-summary h3 { color: #fc8019; margin-bottom: 20px; font-size: 1.4rem; }
+        .summary-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e0e0e0; }
+        .summary-row:last-child { border-bottom: none; }
+        .action-buttons { display: flex; gap: 15px; justify-content: center; margin-top: 35px; }
+        .btn-secondary { background: #fff; color: #fc8019; border: 2px solid #fc8019; padding: 14px 32px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: all 0.3s; display: inline-block; }
+        .btn-secondary:hover { background: #fc8019; color: #fff; }
+        .order-id { display: inline-block; background: #fff3e0; color: #fc8019; padding: 8px 20px; border-radius: 20px; font-weight: 700; margin: 20px 0; }
+    </style>
+</head>
+<body onload="loadOrderDetails()">
+    <nav class="navbar">
+        <h1>🍽️ College Canteen</h1>
+        <div class="nav-links"><a href="menu.html">Menu</a><a href="index.html">Home</a></div>
+    </nav>
+    <div class="success-container">
+        <div class="success-icon">✅</div>
+        <h2>Order Placed Successfully!</h2>
+        <p>Your order has been received and is being prepared.<br>You'll be notified when it's ready for pickup.</p>
+        
+        <div class="order-id">Order ID: #<span id="orderId"></span></div>
+
+        <div class="order-summary">
+            <h3>📋 Order Summary</h3>
+            <div class="summary-row">
+                <span>Transaction ID:</span>
+                <span><strong id="transactionId">Loading...</strong></span>
+            </div>
+            <div class="summary-row">
+                <span>Token Number:</span>
+                <span><strong id="tokenNumber">Loading...</strong></span>
+            </div>
+            <div class="summary-row">
+                <span>Estimated Time:</span>
+                <span><strong id="queueTime">15-20 minutes</strong></span>
+            </div>
+            <div class="summary-row">
+                <span>Pickup Location:</span>
+                <span><strong>Canteen Counter</strong></span>
+            </div>
+            <div class="summary-row">
+                <span>Payment Method:</span>
+                <span><strong id="paymentMethod">Pay at Counter</strong></span>
+            </div>
+            <div class="summary-row">
+                <span>Payment Status:</span>
+                <span><strong style="color: #fc8019;">Pending</strong></span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="menu.html" class="btn-add" style="padding: 14px 32px;">Order More</a>
+            <a href="index.html" class="btn-secondary">Go Home</a>
+        </div>
+    </div>
+
+    <footer><p>&copy; 2025 College Canteen | Thank you for your order!</p></footer>
+
+    <script>
+        // Load order details from session (simulates servlet response)
+        function loadOrderDetails() {
+            const orderDetails = JSON.parse(sessionStorage.getItem('lastOrder'));
+            
+            if (orderDetails) {
+                document.getElementById('orderId').textContent = Math.floor(10000 + Math.random() * 90000);
+                document.getElementById('transactionId').textContent = orderDetails.transactionId || 'N/A';
+                document.getElementById('tokenNumber').textContent = orderDetails.token || 'N/A';
+                document.getElementById('queueTime').textContent = (orderDetails.queueTime || 15) + ' minutes';
+                document.getElementById('paymentMethod').textContent = orderDetails.paymentMethod === 'counter' ? 'Pay at Counter' : orderDetails.paymentMethod;
+            } else {
+                document.getElementById('orderId').textContent = Math.floor(10000 + Math.random() * 90000);
+            }
+        }
+    </script>
+    <!-- Silent Anti-Inspect Protection (No Alerts) -->
+<script>
+    // Disable right-click silently
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+    }, false);
+    
+    // Disable keyboard shortcuts silently
+    document.onkeydown = function(e) {
+        // F12 - DevTools
+        if (e.keyCode == 123) {
+            return false;
+        }
+        // Ctrl+Shift+I - Inspect
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+J - Console
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+C - Inspect Element
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+U - View Source
+        if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+            return false;
+        }
+    };
+    
+    // Disable specific key combinations
+    window.addEventListener('keydown', function(e) {
+        if (e.keyCode == 123 || 
+            (e.ctrlKey && e.shiftKey && e.keyCode == 73) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 74) ||
+            (e.ctrlKey && e.keyCode == 85) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 67)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, false);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - College Canteen</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .login-container { max-width: 450px; width: 100%; background: #fff; padding: 50px 40px; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .login-header { text-align: center; margin-bottom: 30px; }
+        .login-header h1 { color: #fc8019; font-size: 2rem; margin-bottom: 10px; }
+        .login-header p { color: #666; font-size: 0.95rem; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; font-size: 0.95rem; }
+        .form-group input { width: 100%; padding: 12px 15px; border: 2px solid #eee; border-radius: 8px; font-size: 1rem; transition: all 0.3s; }
+        .form-group input:focus { outline: none; border-color: #fc8019; box-shadow: 0 0 0 3px rgba(252, 128, 25, 0.1); }
+        .btn-login { width: 100%; background: linear-gradient(135deg, #fc8019, #e67316); color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 10px; }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(252, 128, 25, 0.3); }
+        .btn-login:active { transform: translateY(0); }
+        .error-msg { color: #d32f2f; background: #ffebee; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 0.9rem; display: none; }
+        .error-msg.show { display: block; }
+        .info-box { background: #f0f7ff; border-left: 4px solid #2196F3; padding: 15px; border-radius: 8px; margin-top: 20px; font-size: 0.9rem; color: #333; }
+        .info-box strong { color: #fc8019; }
+        .separator { text-align: center; margin: 20px 0; color: #999; font-size: 0.9rem; }
+        .loading { display: none; text-align: center; margin: 10px 0; }
+        .loading.show { display: block; }
+        .spinner { border: 3px solid #f3f3f3; border-top: 3px solid #fc8019; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body onload="initLoginPage()">
+
+    <div class="login-container">
+        <div class="login-header">
+            <h1>🍽️ College Canteen</h1>
+            <p>Digital Food Ordering System</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="email">📧 Email Address</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    required 
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">🔐 Password</label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    required 
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                >
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #666;">Verifying credentials...</p>
+            </div>
+
+            <button type="submit" class="btn-login" id="loginBtn">🔓 Login</button>
+
+            <div class="error-msg" id="errorMsg"></div>
+        </form>
+
+        <div class="info-box">
+            <strong>📝 Test Credentials:</strong><br>
+            <br>
+            <strong>👨‍💼 Admin:</strong><br>
+            Email: admin@college.edu<br>
+            Password: admin123<br>
+            <br>
+            <strong>👨‍🎓 Student:</strong><br>
+            Email: student@college.edu<br>
+            Password: student123
+        </div>
+    </div>
+
+    <script>
+        // Valid users database (simulated)
+        const validUsers = [
+            {
+                id: 1,
+                email: 'admin@college.edu',
+                password: 'admin123',
+                name: 'Admin User',
+                role: 'admin'
+            },
+            {
+                id: 2,
+                email: 'student@college.edu',
+                password: 'student123',
+                name: 'Test Student',
+                role: 'student'
+            }
+        ];
+
+        function initLoginPage() {
+            // Check if already logged in
+            const userRole = sessionStorage.getItem('userRole');
+            if (userRole) {
+                redirectBasedOnRole(userRole);
+            }
+
+            // Allow Enter key to submit
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if(e.key === 'Enter') {
+                    document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+                }
+            });
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMsg');
+            const loading = document.getElementById('loading');
+            const loginBtn = document.getElementById('loginBtn');
+
+            // Clear previous error
+            errorMsg.classList.remove('show');
+            errorMsg.textContent = '';
+
+            // Show loading state
+            loading.classList.add('show');
+            loginBtn.disabled = true;
+            loginBtn.textContent = '⏳ Logging in...';
+
+            // Simulate server processing delay (500ms)
+            setTimeout(() => {
+                const user = validUsers.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    // ✅ LOGIN SUCCESSFUL
+                    
+                    // Store user info in session
+                    sessionStorage.setItem('userId', user.id);
+                    sessionStorage.setItem('userEmail', user.email);
+                    sessionStorage.setItem('userName', user.name);
+                    sessionStorage.setItem('userRole', user.role);
+                    sessionStorage.setItem('sessionId', generateSessionId());
+                    sessionStorage.setItem('loginTime', new Date().toISOString());
+
+                    // Show success animation
+                    loginBtn.style.background = '#27ae60';
+                    loginBtn.textContent = '✅ Login Successful!';
+
+                    // Redirect after 1 second based on role
+                    setTimeout(() => {
+                        redirectBasedOnRole(user.role);
+                    }, 1000);
+
+                } else {
+                    // ❌ LOGIN FAILED
+                    
+                    loading.classList.remove('show');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = '🔓 Login';
+
+                    // Show error
+                    errorMsg.textContent = '❌ Invalid email or password! Please check your credentials.';
+                    errorMsg.classList.add('show');
+
+                    // Shake animation
+                    document.querySelector('.login-container').style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        document.querySelector('.login-container').style.animation = '';
+                    }, 500);
+
+                    // Clear error after 5 seconds
+                    setTimeout(() => {
+                        errorMsg.classList.remove('show');
+                    }, 5000);
+                }
+            }, 800);
+        }
+
+        /**
+         * ROLE-BASED REDIRECT
+         * This is the KEY function that redirects users based on their role
+         */
+        function redirectBasedOnRole(role) {
+            if (role === 'admin') {
+                // 🔑 ADMIN REDIRECT
+                window.location.href = 'admin-dashboard.html';
+            } else if (role === 'student') {
+                // 👨‍🎓 STUDENT REDIRECT
+                window.location.href = 'menu.html';
+            } else {
+                // Default to menu if role is unknown
+                window.location.href = 'menu.html';
+            }
+        }
+
+        function generateSessionId() {
+            return 'JSESSIONID_' + Math.random().toString(36).substr(2, 9).toUpperCase() + '_' + Date.now();
+        }
+    </script>
+
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+    </style>
+
+</body>
+</html>

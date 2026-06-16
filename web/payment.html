@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Payment - College Canteen</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f5f5f5; }
+        .navbar { background: #2c3e50; color: #fff; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { color: #fff; text-decoration: none; cursor: pointer; }
+        .nav-links a:hover { color: #fc8019; }
+        .payment-container { max-width: 500px; margin: 60px auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); overflow: hidden; }
+        .payment-header { background: #fc8019; color: white; padding: 20px; text-align: center; }
+        .payment-header h2 { font-size: 1.5rem; margin: 0; }
+        .payment-body { padding: 30px; }
+        .total-amount { display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 700; margin-bottom: 30px; padding: 20px; background: #f9f9f9; border-radius: 8px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        .form-group input:focus { outline: none; border-color: #fc8019; box-shadow: 0 0 5px rgba(252, 128, 25, 0.3); }
+        .payment-options h3 { margin-bottom: 20px; font-weight: 600; color: #333; }
+        .option { background: #f9f9f9; border: 2px solid #ddd; padding: 15px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s; }
+        .option:hover, .option.selected { border-color: #fc8019; background: #fff3e0; }
+        .btn-pay { width: 100%; background: #28a745; color: #fff; border: none; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 20px; transition: background 0.3s; }
+        .btn-pay:hover { background: #218838; }
+        .btn-pay:disabled { background: #95a5a6; cursor: not-allowed; }
+        .popup-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 2000; }
+        .popup-content { background: #fff; max-width: 400px; padding: 40px; border-radius: 16px; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.3); animation: popIn 0.3s; }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .popup-icon { font-size: 4rem; margin-bottom: 20px; }
+        .queue-time { background: #fff3e0; color: #fc8019; padding: 15px; border-radius: 8px; font-size: 1.2rem; font-weight: 700; margin: 20px 0; }
+        .transaction-info { background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 0.9rem; color: #666; }
+        .btn-add { background: #fc8019; color: #fff; border: none; padding: 12px 40px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-add:hover { background: #e67316; }
+        footer { background: #2c3e50; color: #fff; text-align: center; padding: 20px; margin-top: 50px; }
+    </style>
+</head>
+<body onload="initPayment()">
+    
+    <div class="navbar">
+        <h1>🍽️ College Canteen</h1>
+        <div class="nav-links">
+            <a href="menu.html">Menu</a>
+            <a href="cart.html">Back to Cart</a>
+        </div>
+    </div>
+
+    <div class="payment-container">
+        <div class="payment-header">
+            <h2>💳 Complete Your Payment</h2>
+        </div>
+        <div class="payment-body">
+            
+            <div class="transaction-info">
+                <strong>Transaction ID:</strong> <span id="transactionId"></span><br>
+                <strong>Session ID:</strong> <span id="sessionId"></span>
+            </div>
+
+            <!-- CART ITEMS SUMMARY -->
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <h4 style="margin: 0 0 10px 0; color: #333;">📦 Order Summary</h4>
+                <div id="cartSummary"></div>
+            </div>
+
+            <div class="total-amount">
+                <span>Total Amount:</span>
+                <span id="total-price">₹0</span>
+            </div>
+            
+            <form id="paymentForm" onsubmit="return processPayment(event)">
+                <div class="form-group">
+                    <label for="name">👤 Full Name *</label>
+                    <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">📱 Phone Number *</label>
+                    <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" required placeholder="Enter 10-digit number">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">📧 Email Address</label>
+                    <input type="email" id="email" name="email" placeholder="Enter your email (optional)">
+                </div>
+                
+                <div class="payment-options">
+                    <h3>💰 Select Payment Method:</h3>
+                    <div class="option selected" onclick="selectOption(this)" data-method="counter">
+                        <strong>💵 Pay at Counter</strong><br>
+                        <small>Pay when collecting your order</small>
+                    </div>
+                    <div class="option" onclick="selectOption(this)" data-method="upi" style="opacity: 0.6;">
+                        <strong>📱 UPI / QR Code</strong><br>
+                        <small>Coming Soon</small>
+                    </div>
+                    <div class="option" onclick="selectOption(this)" data-method="card" style="opacity: 0.6;">
+                        <strong>🏦 Credit / Debit Card</strong><br>
+                        <small>Coming Soon</small>
+                    </div>
+                </div>
+
+                <input type="hidden" name="paymentMethod" id="paymentMethod" value="counter">
+                <input type="hidden" name="amount" id="amount">
+                <input type="hidden" name="transactionId" id="hiddenTransactionId">
+
+                <button type="submit" class="btn-pay" id="submitBtn">✅ Confirm & Place Order</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- SUCCESS POPUP -->
+    <div id="popup" class="popup-overlay">
+        <div class="popup-content">
+            <div class="popup-icon">🎟️</div>
+            <h2 style="color: #1c1c1c; margin-bottom: 15px;">✅ Order Confirmed!</h2>
+            <p style="color: #666; margin-bottom: 10px;">Your order has been placed successfully.</p>
+            <p style="color: #666; margin-bottom: 20px;">Please pay at the counter when collecting your order.</p>
+            
+            <div class="queue-time">
+                ⏱️ Estimated Wait Time: <span id="queueTime"></span> min
+            </div>
+            
+            <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                <p style="margin: 0; color: #1b5e20; font-weight: 600;">Token Number:</p>
+                <p style="margin: 5px 0 0 0; font-size: 1.5rem; color: #2e7d32;"><strong id="tokenNumber"></strong></p>
+            </div>
+
+            <p style="color: #888; font-size: 0.85rem; margin: 15px 0;">Order ID: <strong id="orderId"></strong></p>
+            
+            <button class="btn-add" style="width: 100%; padding: 12px;" onclick="completeOrder()">👍 Got It!</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 College Canteen | Digital Food Ordering System | Secured</p>
+    </footer>
+
+    <script>
+        let selectedMethod = 'counter';
+        
+        // ===================== INITIALIZATION =====================
+        function initPayment() {
+            const userEmail = sessionStorage.getItem('userEmail');
+            if (!userEmail) {
+                alert('⚠️ Please login first!');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Generate transaction details
+            const transactionId = 'TXN_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            const sessionId = sessionStorage.getItem('sessionId');
+            
+            document.getElementById('transactionId').textContent = transactionId;
+            document.getElementById('sessionId').textContent = sessionId;
+            document.getElementById('hiddenTransactionId').value = transactionId;
+            document.getElementById('email').value = userEmail;
+            
+            displayCart();
+            displayTotal();
+        }
+
+        // ===================== DISPLAY CART ITEMS =====================
+        function displayCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let html = '';
+
+            if (cart.length === 0) {
+                window.location.href = 'cart.html';
+                return;
+            }
+
+            cart.forEach(item => {
+                const itemTotal = item.price * (item.quantity || 1);
+                html += `
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
+                        <span>${item.name} x${item.quantity || 1}</span>
+                        <span>₹${itemTotal}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('cartSummary').innerHTML = html;
+        }
+
+        // ===================== DISPLAY TOTAL =====================
+        function displayTotal() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            let total = 0;
+
+            cart.forEach(item => {
+                total += item.price * (item.quantity || 1);
+            });
+
+            const tax = (total * 0.05).toFixed(2);
+            const finalAmount = (total * 1.05).toFixed(2);
+
+            document.getElementById('total-price').textContent = `₹${finalAmount}`;
+            document.getElementById('amount').value = finalAmount;
+        }
+
+        // ===================== SELECT PAYMENT METHOD =====================
+        function selectOption(element) {
+            if (element.style.opacity === '0.6') return; // Disable coming soon options
+
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedMethod = element.getAttribute('data-method');
+            document.getElementById('paymentMethod').value = selectedMethod;
+        }
+
+        // ===================== PROCESS PAYMENT & SUBMIT ORDER =====================
+        function processPayment(event) {
+            event.preventDefault();
+            
+            // Validate form
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+            
+            if (!name || !phone) {
+                alert('❌ Please fill all required fields');
+                return false;
+            }
+
+            // Disable submit button
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Processing...';
+
+            // Simulate payment processing
+            setTimeout(() => {
+                // ======================== SAVE ORDER TO LOCALSTORAGE ========================
+                submitOrder(name, phone, email);
+                // ======================== END ORDER SAVE ========================
+            }, 1500);
+
+            return false;
+        }
+
+        // ======================== THIS FUNCTION SAVES ORDER FOR ADMINS ========================
+        function submitOrder(name, phone, email) {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            if(cart.length === 0) {
+                alert('❌ Cart is empty!');
+                return;
+            }
+
+            // Calculate total
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * (item.quantity || 1);
+            });
+
+            const tax = (total * 0.05).toFixed(2);
+            const finalAmount = (total * 1.05).toFixed(2);
+            const queueTime = Math.floor(Math.random() * (25 - 10 + 1)) + 10;
+            const tokenNumber = 'T' + Math.floor(1000 + Math.random() * 9000);
+
+            // Create order object with all details
+            const order = {
+                id: Date.now(),
+                orderId: 'ORD' + Date.now().toString().slice(-8),
+                items: cart,
+                total: total,
+                tax: tax,
+                finalAmount: finalAmount,
+                status: 'pending',
+                paymentMethod: selectedMethod,
+                paymentStatus: 'pending',
+                token: tokenNumber,
+                queueTime: queueTime,
+                timestamp: new Date().toISOString(),
+                customerName: name,
+                customerPhone: phone,
+                customerEmail: email,
+                studentEmail: sessionStorage.getItem('userEmail'),
+                studentName: sessionStorage.getItem('userName'),
+                transactionId: document.getElementById('transactionId').textContent
+            };
+
+            // Save to student_orders (for admins to see in analytics & orders page)
+            let orders = JSON.parse(localStorage.getItem('student_orders')) || [];
+            orders.push(order);
+            localStorage.setItem('student_orders', JSON.stringify(orders));
+
+            // Save order details for success page
+            sessionStorage.setItem('lastOrder', JSON.stringify(order));
+
+            // Clear cart after successful order
+            localStorage.removeItem('cart');
+
+            // Display success popup with order details
+            document.getElementById('queueTime').textContent = queueTime;
+            document.getElementById('tokenNumber').textContent = tokenNumber;
+            document.getElementById('orderId').textContent = order.orderId;
+
+            // Show confirmation popup
+            document.getElementById('popup').style.display = 'flex';
+        }
+        // ======================== END ORDER SAVE FUNCTION ========================
+        
+        function completeOrder() {
+            window.location.href = 'order-success.html';
+        }
+
+        // Disable right-click (optional)
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        }, false);
+    </script>
+
+</body>
+</html>

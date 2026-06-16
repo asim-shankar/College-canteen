@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - College Canteen</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .menu-card-img img { width: 100%; height: 180px; object-fit: cover; border-radius: 16px 16px 0 0; }
+        .user-info { position: absolute; top: 20px; right: 20px; background: rgba(252, 128, 25, 0.1); padding: 8px 15px; border-radius: 20px; font-size: 0.9rem; color: #fc8019; font-weight: 600; }
+        .category-section { margin: 40px 0; }
+        .category-header { font-size: 2rem; color: #fc8019; margin-bottom: 25px; padding-bottom: 10px; border-bottom: 3px solid #fc8019; }
+        .search-bar { max-width: 500px; margin: 30px auto; }
+        .search-bar input { width: 100%; padding: 15px 20px; border: 2px solid #ddd; border-radius: 50px; font-size: 1rem; }
+        .search-bar input:focus { outline: none; border-color: #fc8019; }
+        .filter-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+        .filter-btn { padding: 10px 25px; border: 2px solid #fc8019; background: white; color: #fc8019; border-radius: 25px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .filter-btn:hover, .filter-btn.active { background: #fc8019; color: white; }
+    </style>
+</head>
+<body onload="checkSession()">
+    <nav class="navbar">
+        <h1>🍽️ College Canteen</h1>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="cart.html">🛒 Cart <span id="cartCount"></span></a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+        <div class="user-info">👤 <span id="username"></span></div>
+    </nav>
+    
+    <div class="container">
+        <div class="hero">
+            <h2>Delicious Food, Delivered Fast</h2>
+            <p>Order your favorite meals from our canteen - 50+ items available!</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="🔍 Search for dishes..." onkeyup="searchItems()">
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="filterCategory('all')">All Items</button>
+            <button class="filter-btn" onclick="filterCategory('beverages')">Beverages</button>
+            <button class="filter-btn" onclick="filterCategory('snacks')">Snacks</button>
+            <button class="filter-btn" onclick="filterCategory('meals')">Meals</button>
+            <button class="filter-btn" onclick="filterCategory('desserts')">Desserts</button>
+            <button class="filter-btn" onclick="filterCategory('pizza')">Pizza</button>
+            <button class="filter-btn" onclick="filterCategory('burgers')">Burgers</button>
+        </div>
+
+        <!-- BEVERAGES SECTION -->
+        <div class="category-section" data-category="beverages">
+            <h2 class="category-header">☕ Beverages</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="Tea"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?w=400" alt="Tea"></div><div class="menu-card-body"><h3>Tea</h3><p>Hot Indian masala tea</p><div class="menu-card-footer"><span class="price">₹10</span><form action="order" method="post" onsubmit="return addToCart('Tea', 10)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Coffee"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400" alt="Coffee"></div><div class="menu-card-body"><h3>Coffee</h3><p>Hot aromatic coffee</p><div class="menu-card-footer"><span class="price">₹15</span><form action="order" method="post" onsubmit="return addToCart('Coffee', 15)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Cold Coffee"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?w=400" alt="Cold Coffee"></div><div class="menu-card-body"><h3>Cold Coffee</h3><p>Chilled coffee with ice cream</p><div class="menu-card-footer"><span class="price">₹40</span><form action="order" method="post" onsubmit="return addToCart('Cold Coffee', 40)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Lemonade"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bGVtb25hZGV8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500" alt="Lemonade"></div><div class="menu-card-body"><h3>Fresh Lemonade</h3><p>Refreshing lemon drink</p><div class="menu-card-footer"><span class="price">₹25</span><form action="order" method="post" onsubmit="return addToCart('Fresh Lemonade', 25)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Mango Shake"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=400" alt="Mango Shake"></div><div class="menu-card-body"><h3>Mango Shake</h3><p>Thick mango milkshake</p><div class="menu-card-footer"><span class="price">₹50</span><form action="order" method="post" onsubmit="return addToCart('Mango Shake', 50)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Cold Drink"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=400" alt="Cold Drink"></div><div class="menu-card-body"><h3>Cold Drink</h3><p>Chilled soft drink</p><div class="menu-card-footer"><span class="price">₹20</span><form action="order" method="post" onsubmit="return addToCart('Cold Drink', 20)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+        <!-- SNACKS SECTION -->
+        <div class="category-section" data-category="snacks">
+            <h2 class="category-header">🍟 Snacks & Starters</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="Samosa"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400" alt="Samosa"></div><div class="menu-card-body"><h3>Samosa</h3><p>Crispy golden samosa (2 pcs)</p><div class="menu-card-footer"><span class="price">₹20</span><form action="order" method="post" onsubmit="return addToCart('Samosa', 20)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Vada Pav"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1606491956689-2ea866880c84?w=400" alt="Vada Pav"></div><div class="menu-card-body"><h3>Vada Pav</h3><p>Mumbai special vada pav</p><div class="menu-card-footer"><span class="price">₹25</span><form action="order" method="post" onsubmit="return addToCart('Vada Pav', 25)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="French Fries"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400" alt="Fries"></div><div class="menu-card-body"><h3>French Fries</h3><p>Crispy potato fries</p><div class="menu-card-footer"><span class="price">₹40</span><form action="order" method="post" onsubmit="return addToCart('French Fries', 40)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Spring Roll"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1679310290259-78d9eaa32700?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8c3ByaW5nJTIwcm9sbHxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500" alt="Spring Roll"></div><div class="menu-card-body"><h3>Spring Roll</h3><p>Crispy veg spring roll (4 pcs)</p><div class="menu-card-footer"><span class="price">₹50</span><form action="order" method="post" onsubmit="return addToCart('Spring Roll', 50)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Pakora"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=400" alt="Pakora"></div><div class="menu-card-body"><h3>Pakora</h3><p>Mixed veg pakora</p><div class="menu-card-footer"><span class="price">₹30</span><form action="order" method="post" onsubmit="return addToCart('Pakora', 30)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Pani Puri"><div class="menu-card-img"><img src="https://media.istockphoto.com/id/1314329942/photo/goal-gappa-or-pani-puri.webp?a=1&b=1&s=612x612&w=0&k=20&c=gipl8gjcid4yNp9cIjVEvhyAFdlFyplwGXYgRv0jdoI=" alt="Pani Puri"></div><div class="menu-card-body"><h3>Pani Puri</h3><p>Spicy pani puri (6 pcs)</p><div class="menu-card-footer"><span class="price">₹35</span><form action="order" method="post" onsubmit="return addToCart('Pani Puri', 35)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+        <!-- SANDWICHES & WRAPS -->
+        <div class="category-section" data-category="snacks">
+            <h2 class="category-header">🥪 Sandwiches & Wraps</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="Grilled Sandwich"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400" alt="Sandwich"></div><div class="menu-card-body"><h3>Grilled Sandwich</h3><p>Cheese grilled sandwich</p><div class="menu-card-footer"><span class="price">₹35</span><form action="order" method="post" onsubmit="return addToCart('Grilled Sandwich', 35)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Club Sandwich"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1665233272941-ae681d11fc06?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Y2x1YiUyMHNhbmR3aWNofGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500" alt="Club Sandwich"></div><div class="menu-card-body"><h3>Club Sandwich</h3><p>Triple layered sandwich</p><div class="menu-card-footer"><span class="price">₹70</span><form action="order" method="post" onsubmit="return addToCart('Club Sandwich', 70)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Paneer Wrap"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400" alt="Wrap"></div><div class="menu-card-body"><h3>Paneer Wrap</h3><p>Spicy paneer tikka wrap</p><div class="menu-card-footer"><span class="price">₹60</span><form action="order" method="post" onsubmit="return addToCart('Paneer Wrap', 60)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+        <!-- BURGERS SECTION -->
+        <div class="category-section" data-category="burgers">
+            <h2 class="category-header">🍔 Burgers</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="Veg Burger"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" alt="Burger"></div><div class="menu-card-body"><h3>Veg Burger</h3><p>Classic veg burger</p><div class="menu-card-footer"><span class="price">₹40</span><form action="order" method="post" onsubmit="return addToCart('Veg Burger', 40)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Cheese Burger"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=400" alt="Cheese Burger"></div><div class="menu-card-body"><h3>Cheese Burger</h3><p>Loaded cheese burger</p><div class="menu-card-footer"><span class="price">₹60</span><form action="order" method="post" onsubmit="return addToCart('Cheese Burger', 60)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Chicken Burger"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=400" alt="Chicken Burger"></div><div class="menu-card-body"><h3>Chicken Burger</h3><p>Grilled chicken burger</p><div class="menu-card-footer"><span class="price">₹80</span><form action="order" method="post" onsubmit="return addToCart('Chicken Burger', 80)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Paneer Burger"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1571091655789-405eb7a3a3a8?w=400" alt="Paneer Burger"></div><div class="menu-card-body"><h3>Paneer Burger</h3><p>Spicy paneer tikka burger</p><div class="menu-card-footer"><span class="price">₹65</span><form action="order" method="post" onsubmit="return addToCart('Paneer Burger', 65)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+        <!-- PIZZA SECTION -->
+        <div class="category-section" data-category="pizza">
+            <h2 class="category-header">🍕 Pizza</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="Margherita Pizza"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400" alt="Margherita"></div><div class="menu-card-body"><h3>Margherita Pizza</h3><p>Classic cheese pizza</p><div class="menu-card-footer"><span class="price">₹120</span><form action="order" method="post" onsubmit="return addToCart('Margherita Pizza', 120)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Veggie Pizza"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1511689660979-10d2b1aada49?w=400" alt="Veggie Pizza"></div><div class="menu-card-body"><h3>Veggie Supreme Pizza</h3><p>Loaded with veggies</p><div class="menu-card-footer"><span class="price">₹150</span><form action="order" method="post" onsubmit="return addToCart('Veggie Supreme Pizza', 150)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Chicken Pizza"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400" alt="Chicken Pizza"></div><div class="menu-card-body"><h3>Chicken Pizza</h3><p>Grilled chicken & cheese</p><div class="menu-card-footer"><span class="price">₹180</span><form action="order" method="post" onsubmit="return addToCart('Chicken Pizza', 180)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Paneer Tikka Pizza"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400" alt="Paneer Pizza"></div><div class="menu-card-body"><h3>Paneer Tikka Pizza</h3><p>Spicy paneer tikka topping</p><div class="menu-card-footer"><span class="price">₹160</span><form action="order" method="post" onsubmit="return addToCart('Paneer Tikka Pizza', 160)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+        <!-- PASTA & NOODLES -->
+        <div class="category-section" data-category="meals">
+            <h2 class="category-header">🍝 Pasta & Noodles</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="White Sauce Pasta"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400" alt="Pasta"></div><div class="menu-card-body"><h3>White Sauce Pasta</h3><p>Creamy white sauce pasta</p><div class="menu-card-footer"><span class="price">₹60</span><form action="order" method="post" onsubmit="return addToCart('White Sauce Pasta', 60)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Red Sauce Pasta"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1598866594230-a7c12756260f?w=400" alt="Red Pasta"></div><div class="menu-card-body"><h3>Red Sauce Pasta</h3><p>Tomato basil pasta</p><div class="menu-card-footer"><span class="price">₹60</span><form action="order" method="post" onsubmit="return addToCart('Red Sauce Pasta', 60)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Hakka Noodles"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1612874742237-6526221588e3?w=400" alt="Noodles"></div><div class="menu-card-body"><h3>Hakka Noodles</h3><p>Stir-fried veg noodles</p><div class="menu-card-footer"><span class="price">₹70</span><form action="order" method="post" onsubmit="return addToCart('Hakka Noodles', 70)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Masala Maggi"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1602833280958-1657662ccc58?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFnZ2llfGVufDB8fDB8fHww&auto=format&fit=crop&q=60&w=500" alt="Maggi"></div><div class="menu-card-body"><h3>Masala Maggi</h3><p>Spicy masala maggi</p><div class="menu-card-footer"><span class="price">₹30</span><form action="order" method="post" onsubmit="return addToCart('Masala Maggi', 30)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+        <!-- RICE & MEALS -->
+        <div class="category-section" data-category="meals">
+            <h2 class="category-header">🍛 Rice & Main Course</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="Veg Thali"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400" alt="Thali"></div><div class="menu-card-body"><h3>Veg Thali</h3><p>Complete veg meal with roti</p><div class="menu-card-footer"><span class="price">₹80</span><form action="order" method="post" onsubmit="return addToCart('Veg Thali', 80)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Veg Biryani"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400" alt="Biryani"></div><div class="menu-card-body"><h3>Veg Biryani</h3><p>Aromatic veg biryani</p><div class="menu-card-footer"><span class="price">₹90</span><form action="order" method="post" onsubmit="return addToCart('Veg Biryani', 90)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Chicken Biryani"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=400" alt="Chicken Biryani"></div><div class="menu-card-body"><h3>Chicken Biryani</h3><p>Hyderabadi chicken biryani</p><div class="menu-card-footer"><span class="price">₹130</span><form action="order" method="post" onsubmit="return addToCart('Chicken Biryani', 130)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Fried Rice"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400" alt="Fried Rice"></div><div class="menu-card-body"><h3>Fried Rice</h3><p>Veg fried rice</p><div class="menu-card-footer"><span class="price">₹60</span><form action="order" method="post" onsubmit="return addToCart('Fried Rice', 60)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Chole Bhature"><div class="menu-card-img"><img src="https://media.istockphoto.com/id/1328524499/photo/katlambe-chole.webp?a=1&b=1&s=612x612&w=0&k=20&c=EPCKvlLn-1WeHHL_KL-60mkMjuD6p3BvI17YA8bfrC0=" alt="Chole Bhature"></div><div class="menu-card-body"><h3>Chole Bhature</h3><p>Spicy chickpeas with bhature</p><div class="menu-card-footer"><span class="price">₹70</span><form action="order" method="post" onsubmit="return addToCart('Chole Bhature', 70)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Pav Bhaji"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1626132647523-66f5bf380027?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8cGF2JTIwYmhhaml8ZW58MHx8MHx8fDA%3D&auto=format&fit=crop&q=60&w=500" alt="Pav Bhaji"></div><div class="menu-card-body"><h3>Pav Bhaji</h3><p>Mumbai style pav bhaji</p><div class="menu-card-footer"><span class="price">₹60</span><form action="order" method="post" onsubmit="return addToCart('Pav Bhaji', 60)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+        <!-- DESSERTS SECTION -->
+        <div class="category-section" data-category="desserts">
+            <h2 class="category-header">🍰 Desserts & Sweets</h2>
+            <div class="menu-grid">
+                <div class="menu-card" data-name="Dark Chocolate Cake"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" alt="Chocolate Cake"></div><div class="menu-card-body"><h3>Dark Chocolate Cake</h3><p>Rich chocolate cake slice</p><div class="menu-card-footer"><span class="price">₹50</span><form action="order" method="post" onsubmit="return addToCart('Dark Chocolate Cake', 50)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Black Forest Cake"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=400" alt="Black Forest"></div><div class="menu-card-body"><h3>Black Forest Cake</h3><p>Classic black forest slice</p><div class="menu-card-footer"><span class="price">₹60</span><form action="order" method="post" onsubmit="return addToCart('Black Forest Cake', 60)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Brownie"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1624353365286-3f8d62daad51?w=400" alt="Brownie"></div><div class="menu-card-body"><h3>Chocolate Brownie</h3><p>Fudgy chocolate brownie</p><div class="menu-card-footer"><span class="price">₹40</span><form action="order" method="post" onsubmit="return addToCart('Chocolate Brownie', 40)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Ice Cream"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400" alt="Ice Cream"></div><div class="menu-card-body"><h3>Ice Cream</h3><p>Assorted ice cream (1 scoop)</p><div class="menu-card-footer"><span class="price">₹30</span><form action="order" method="post" onsubmit="return addToCart('Ice Cream', 30)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Gulab Jamun"><div class="menu-card-img"><img src="https://images.unsplash.com/photo-1666190092159-3171cf0fbb12?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Z3VsYWIlMjBqYW11bnxlbnwwfHwwfHx8MA%3D%3D&auto=format&fit=crop&q=60&w=500" alt="Gulab Jamun"></div><div class="menu-card-body"><h3>Gulab Jamun</h3><p>Sweet gulab jamun (2 pcs)</p><div class="menu-card-footer"><span class="price">₹35</span><form action="order" method="post" onsubmit="return addToCart('Gulab Jamun', 35)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+                
+                <div class="menu-card" data-name="Rasmalai"><div class="menu-card-img"><img src="https://media.istockphoto.com/id/515853026/photo/traditional-rasmalai-or-ras-malai-indian-dessert-bengali-sweet.webp?a=1&b=1&s=612x612&w=0&k=20&c=M_bkgtt4nYVBSvX5RrWxjG-y07gOvCyFH4x9aiQOVZo=" alt="Rasmalai"></div><div class="menu-card-body"><h3>Rasmalai</h3><p>Creamy rasmalai (2 pcs)</p><div class="menu-card-footer"><span class="price">₹40</span><form action="order" method="post" onsubmit="return addToCart('Rasmalai', 40)"><button type="submit" class="btn-add">ADD</button></form></div></div></div>
+            </div>
+        </div>
+
+    </div>
+    <div id="modal" class="modal"><div class="modal-content"><h3>✅ Added to Cart!</h3><p id="modal-text"></p></div></div>
+    <footer><p>&copy; 2025 College Canteen | Powered by Java Servlets & MySQL | 50+ Dishes Available</p></footer>
+
+    <script>
+        function checkSession() {
+            const userEmail = sessionStorage.getItem('userEmail');
+            if (!userEmail) { window.location.href = 'login.html'; return; }
+            document.getElementById('username').textContent = userEmail;
+            updateCartCount();
+        }
+        
+        function addToCart(name, price) {
+            event.preventDefault();
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const orderItem = { id: generateOrderId(), name: name, price: price, timestamp: new Date().toISOString(), sessionId: sessionStorage.getItem('sessionId') };
+            cart.push(orderItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            showSuccess(name);
+            return false;
+        }
+        
+        function generateOrderId() { return 'ORD_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5).toUpperCase(); }
+        
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.length;
+            const cartCountElem = document.getElementById('cartCount');
+            if (count > 0) {
+                cartCountElem.textContent = `(${count})`;
+                cartCountElem.style.background = '#fc8019';
+                cartCountElem.style.color = '#fff';
+                cartCountElem.style.padding = '2px 8px';
+                cartCountElem.style.borderRadius = '10px';
+                cartCountElem.style.fontSize = '0.85rem';
+            }
+        }
+        
+        function showSuccess(item) {
+            document.getElementById('modal-text').textContent = item + ' has been added to your cart!';
+            document.getElementById('modal').style.display = 'block';
+            setTimeout(() => document.getElementById('modal').style.display = 'none', 2000);
+        }
+        
+function logout() {
+    if (confirm('Are you sure you want to logout?')) {
+        sessionStorage.clear();  // Only clear session, NOT localStorage
+        // DON'T clear cart or orders!
+        window.location.href = 'login.html';
+    }
+}
+
+        
+        // Search functionality
+        function searchItems() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.menu-card');
+            
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name').toLowerCase();
+                if (name.includes(input)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // Filter by category
+        function filterCategory(category) {
+            const sections = document.querySelectorAll('.category-section');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (category === 'all') {
+                sections.forEach(section => section.style.display = 'block');
+            } else {
+                sections.forEach(section => {
+                    if (section.getAttribute('data-category') === category) {
+                        section.style.display = 'block';
+                    } else {
+                        section.style.display = 'none';
+                    }
+                });
+            }
+        }
+    </script>
+
+    <!-- Protection Script -->
+    <script>
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.onkeydown = function(e) {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && e.keyCode == 73) ||
+                (e.ctrlKey && e.shiftKey && e.keyCode == 74) || (e.ctrlKey && e.shiftKey && e.keyCode == 67) ||
+                (e.ctrlKey && e.keyCode == 85)) { return false; }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - College Canteen</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .cart-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .cart-card { background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f0f0f0; }
+        .item-details { flex: 1; }
+        .item-name { font-size: 1.1rem; font-weight: 600; }
+        .item-id { font-size: 0.75rem; color: #999; margin-top: 4px; }
+        .item-price { font-size: 1.2rem; color: #fc8019; font-weight: 700; margin-right: 15px; }
+        .btn-remove { background: #ff4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+        .btn-remove:hover { background: #cc0000; }
+        .cart-total { display: flex; justify-content: space-between; padding: 20px 0; font-size: 1.4rem; font-weight: 700; }
+        .empty-cart { text-align: center; padding: 60px 20px; }
+        .session-info { background: #f0f0f0; padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 20px; color: #666; }
+    </style>
+</head>
+<body onload="checkSessionAndRenderCart()">
+    <nav class="navbar">
+        <h1>🍽️ College Canteen</h1>
+        <div class="nav-links"><a href="menu.html">Menu</a><a href="index.html">Home</a></div>
+    </nav>
+    <div class="cart-container" id="cart-container">
+        <!-- Rendered by JavaScript (simulates CartServlet response) -->
+    </div>
+    <footer><p>&copy; 2025 College Canteen | Session ID: <span id="footerSessionId"></span></p></footer>
+
+    <script>
+        // Simulates CartServlet doGet method
+        function checkSessionAndRenderCart() {
+            const userEmail = sessionStorage.getItem('userEmail');
+            if (!userEmail) {
+                window.location.href = 'login.html?redirect=cart';
+                return;
+            }
+            
+            const sessionId = sessionStorage.getItem('sessionId');
+            document.getElementById('footerSessionId').textContent = sessionId || 'N/A';
+            
+            renderCart();
+        }
+        
+        function renderCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const container = document.getElementById('cart-container');
+            let total = 0;
+            let cartHtml = `<div class="cart-card">`;
+            cartHtml += `<div class="session-info">🔒 Session Active | User: ${sessionStorage.getItem('userEmail')} | Items in Cart: ${cart.length}</div>`;
+            cartHtml += `<h2>Your Cart</h2>`;
+
+            if (cart.length > 0) {
+                cart.forEach((item, index) => {
+                    cartHtml += `
+                        <div class="cart-item">
+                            <div class="item-details">
+                                <div class="item-name">${item.name}</div>
+                                <div class="item-id">Order ID: ${item.id || 'N/A'}</div>
+                            </div>
+                            <span class="item-price">₹${item.price}</span>
+                            <button class="btn-remove" onclick="removeItem(${index})">Remove</button>
+                        </div>`;
+                    total += item.price;
+                });
+                
+                cartHtml += `
+                    <div class="cart-total"><span>Total:</span><span style="color: #fc8019;">₹${total}</span></div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <form action="payment.html" method="get">
+                            <input type="hidden" name="amount" value="${total}">
+                            <input type="hidden" name="sessionId" value="${sessionStorage.getItem('sessionId')}">
+                            <button type="submit" class="btn-add" style="padding: 14px 40px;">Proceed to Payment</button>
+                        </form>
+                    </div>`;
+            } else {
+                cartHtml += `<div class="empty-cart"><div style="font-size: 4rem; opacity: 0.3;">🛒</div><h3>Your cart is empty</h3><a href="menu.html" class="btn-add">Browse Menu</a></div>`;
+            }
+            cartHtml += `</div>`;
+            container.innerHTML = cartHtml;
+        }
+        
+        // Simulates remove item servlet call
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+        }
+    </script>
+    <!-- Silent Anti-Inspect Protection (No Alerts) -->
+<script>
+    // Disable right-click silently
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+    }, false);
+    
+    // Disable keyboard shortcuts silently
+    document.onkeydown = function(e) {
+        // F12 - DevTools
+        if (e.keyCode == 123) {
+            return false;
+        }
+        // Ctrl+Shift+I - Inspect
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+J - Console
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+C - Inspect Element
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+U - View Source
+        if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+            return false;
+        }
+    };
+    
+    // Disable specific key combinations
+    window.addEventListener('keydown', function(e) {
+        if (e.keyCode == 123 || 
+            (e.ctrlKey && e.shiftKey && e.keyCode == 73) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 74) ||
+            (e.ctrlKey && e.keyCode == 85) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 67)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, false);
+</script>
+
+</body>
+</html>

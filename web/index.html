@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Canteen - Food Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .hero-section { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            color: white; 
+            padding: 100px 20px; 
+            text-align: center; 
+        }
+        .hero-section h1 { 
+            font-size: 3rem; 
+            margin-bottom: 20px; 
+            animation: fadeInDown 1s; 
+        }
+        .hero-section p { 
+            font-size: 1.3rem; 
+            margin-bottom: 40px; 
+            opacity: 0.9; 
+        }
+        .hero-buttons { 
+            display: flex; 
+            gap: 20px; 
+            justify-content: center; 
+            flex-wrap: wrap; 
+        }
+        .btn-hero { 
+            padding: 15px 40px; 
+            font-size: 1.1rem; 
+            font-weight: 600; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            transition: all 0.3s; 
+            display: inline-block; 
+        }
+        .btn-primary { 
+            background: #fc8019; 
+            color: white; 
+            border: 2px solid #fc8019; 
+        }
+        .btn-primary:hover { 
+            background: #e67316; 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 20px rgba(252, 128, 25, 0.4); 
+        }
+        .btn-outline { 
+            background: transparent; 
+            color: white; 
+            border: 2px solid white; 
+        }
+        .btn-outline:hover { 
+            background: white; 
+            color: #667eea; 
+            transform: translateY(-3px); 
+        }
+        .features { 
+            padding: 80px 20px; 
+            background: #f9f9f9; 
+        }
+        .features h2 { 
+            text-align: center; 
+            font-size: 2.5rem; 
+            margin-bottom: 60px; 
+            color: #333; 
+        }
+        .features-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 40px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        .feature-card { 
+            background: white; 
+            padding: 40px 30px; 
+            border-radius: 16px; 
+            text-align: center; 
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08); 
+            transition: all 0.3s; 
+        }
+        .feature-card:hover { 
+            transform: translateY(-10px); 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15); 
+        }
+        .feature-icon { 
+            font-size: 3.5rem; 
+            margin-bottom: 20px; 
+        }
+        .feature-card h3 { 
+            font-size: 1.5rem; 
+            margin-bottom: 15px; 
+            color: #fc8019; 
+        }
+        .feature-card p { 
+            color: #666; 
+            line-height: 1.6; 
+        }
+        .stats-section { 
+            background: linear-gradient(135deg, #fc8019 0%, #f76b1c 100%); 
+            color: white; 
+            padding: 60px 20px; 
+            text-align: center; 
+        }
+        .stats-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 40px; 
+            max-width: 1000px; 
+            margin: 0 auto; 
+        }
+        .stat-item h3 { 
+            font-size: 3rem; 
+            margin-bottom: 10px; 
+        }
+        .stat-item p { 
+            font-size: 1.1rem; 
+            opacity: 0.9; 
+        }
+        .cta-section { 
+            padding: 80px 20px; 
+            text-align: center; 
+            background: white; 
+        }
+        .cta-section h2 { 
+            font-size: 2.5rem; 
+            margin-bottom: 20px; 
+            color: #333; 
+        }
+        .cta-section p { 
+            font-size: 1.2rem; 
+            color: #666; 
+            margin-bottom: 40px; 
+        }
+        .system-info {
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #666;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        @keyframes fadeInDown { 
+            from { 
+                opacity: 0; 
+                transform: translateY(-30px); 
+            } 
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            } 
+        }
+        @media (max-width: 768px) { 
+            .hero-section h1 { 
+                font-size: 2rem; 
+            } 
+            .hero-section p { 
+                font-size: 1rem; 
+            } 
+        }
+    </style>
+</head>
+<body onload="initializePage()">
+    <nav class="navbar">
+        <h1>🍽️ College Canteen</h1>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="login.html">Login</a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <h1>Welcome to College Canteen</h1>
+        <p>Order delicious meals from your favorite canteen, anytime!</p>
+        <div class="hero-buttons">
+            <a href="menu.html" class="btn-hero btn-primary">Browse Menu</a>
+            <a href="login.html" class="btn-hero btn-outline">Get Started</a>
+        </div>
+        <div class="system-info">
+            🔒 Powered by Java Servlets | MySQL Database | Apache Tomcat Server
+        </div>
+    </div>
+
+    <div class="features">
+        <h2>Why Choose Us?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🍔</div>
+                <h3>Fresh Food</h3>
+                <p>All items are freshly prepared daily with quality ingredients from our college canteen.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Quick Service</h3>
+                <p>Order online and skip the queue. Get real-time updates on your order status.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Affordable Prices</h3>
+                <p>Student-friendly pricing with special deals and combos available daily.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>Easy Ordering</h3>
+                <p>Simple and intuitive interface. Place your order in just a few clicks.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-section">
+        <h2 style="margin-bottom: 50px;">Our Impact</h2>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3 id="ordersCount">1000+</h3>
+                <p>Orders Served</p>
+            </div>
+            <div class="stat-item">
+                <h3 id="studentsCount">500+</h3>
+                <p>Happy Students</p>
+            </div>
+            <div class="stat-item">
+                <h3 id="itemsCount">25+</h3>
+                <p>Menu Items</p>
+            </div>
+            <div class="stat-item">
+                <h3>⭐ 4.8</h3>
+                <p>Average Rating</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="cta-section">
+        <h2>Ready to Order?</h2>
+        <p>Join hundreds of students who trust our canteen ordering system</p>
+        <a href="login.html" class="btn-hero btn-primary">Start Ordering Now</a>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 College Canteen Food Ordering System</p>
+        <p style="font-size: 0.85rem; color: #999; margin-top: 10px;">
+            Developed with Java Servlets, JDBC & MySQL | Session ID: <span id="pageSessionId"></span>
+        </p>
+    </footer>
+
+    <script>
+        // Initialize page with backend simulation
+        function initializePage() {
+            // Generate a page session ID (simulates servlet initialization)
+            const pageSessionId = 'PAGE_' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            document.getElementById('pageSessionId').textContent = pageSessionId;
+            
+            // Animate statistics (simulates loading from database)
+            animateStats();
+            
+            // Check if user is already logged in (simulates session check)
+            const userEmail = sessionStorage.getItem('userEmail');
+            if (userEmail) {
+                // Update navbar to show logout instead of login
+                const loginLink = document.querySelector('a[href="login.html"]');
+                if (loginLink) {
+                    loginLink.textContent = 'Logout';
+                    loginLink.href = '#';
+                    loginLink.onclick = function() {
+                        sessionStorage.clear();
+                        localStorage.clear();
+                        window.location.reload();
+                        return false;
+                    };
+                }
+            }
+        }
+        
+        // Simulates loading statistics from database
+        function animateStats() {
+            const targets = {
+                ordersCount: 1234,
+                studentsCount: 567,
+                itemsCount: 28
+            };
+            
+            Object.keys(targets).forEach(id => {
+                animateCounter(id, targets[id]);
+            });
+        }
+        
+        function animateCounter(id, target) {
+            const element = document.getElementById(id);
+            let current = 0;
+            const increment = target / 50;
+            const interval = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + '+';
+                    clearInterval(interval);
+                } else {
+                    element.textContent = Math.floor(current) + '+';
+                }
+            }, 30);
+        }
+        
+        // Track page load time (simulates servlet request time)
+        window.addEventListener('load', function() {
+            const loadTime = performance.now();
+            console.log('Page loaded in ' + loadTime.toFixed(2) + 'ms (Servlet Response Time)');
+        });
+    </script>
+    <!-- Silent Anti-Inspect Protection (No Alerts) -->
+<script>
+    // Disable right-click silently
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+        return false;
+    }, false);
+    
+    // Disable keyboard shortcuts silently
+    document.onkeydown = function(e) {
+        // F12 - DevTools
+        if (e.keyCode == 123) {
+            return false;
+        }
+        // Ctrl+Shift+I - Inspect
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+J - Console
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+Shift+C - Inspect Element
+        if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {
+            return false;
+        }
+        // Ctrl+U - View Source
+        if (e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {
+            return false;
+        }
+    };
+    
+    // Disable specific key combinations
+    window.addEventListener('keydown', function(e) {
+        if (e.keyCode == 123 || 
+            (e.ctrlKey && e.shiftKey && e.keyCode == 73) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 74) ||
+            (e.ctrlKey && e.keyCode == 85) ||
+            (e.ctrlKey && e.shiftKey && e.keyCode == 67)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, false);
+</script>
+
+</body>
+</html>
